@@ -1,0 +1,6 @@
+{
+    ApplicationName = Breakout;
+    ApplicationDescription = "OPENSTEP-style Breakout demo";
+    NSExecutable = Breakout;
+    NSMainNibFile = "";
+}
