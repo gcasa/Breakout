@@ -1,6 +1,9 @@
 # Breakout
 
 An OPENSTEP-style Breakout game written in Objective-C with AppKit/Cocoa.
+This is a clone of an old NeXTSTEP demo known as "Boink.app".
+
+<img width="519" height="509" alt="breakout" src="https://github.com/user-attachments/assets/670041ed-01f9-456a-be1c-2593beeef216" />
 
 The app keeps the presentation deliberately simple: a grayscale beveled playfield,
 rows of bricks, a paddle, a ball, score tracking, and a small lives counter. It
@@ -82,3 +85,9 @@ BreakoutInfo.plist  GNUstep bundle metadata template
 make -f Makefile clean
 make clean
 ```
+
+## Generative AI disclosure
+
+I did this application EXPLICITLY to demonstrate AI and how it can be used to create a game fairly easily.
+
+GC
