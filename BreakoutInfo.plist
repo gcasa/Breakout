@@ -1,0 +1,11 @@
+{
+    ApplicationName = Breakout;
+    ApplicationDescription = "OPENSTEP-style Breakout game";
+    ApplicationRelease = "1.0";
+    FreeDesktopCategories = ("Game", "X-GNUstep");
+    NSExecutable = Breakout;
+    NSIcon = icon_512x512;
+    NSMainNibFile = "";
+    NSPrincipalClass = NSApplication;
+    NSRole = Application;
+}

@@ -9,6 +9,8 @@
     <string>local.openstep.Breakout</string>
     <key>CFBundleName</key>
     <string>Breakout</string>
+    <key>CFBundleIconFile</key>
+    <string>Breakout</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleVersion</key>

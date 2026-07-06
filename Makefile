@@ -10,9 +10,10 @@ SOURCES = Sources/main.m Sources/AppController.m Sources/BreakoutView.m
 
 all: $(MACOS)/$(APP_NAME)
 
-$(MACOS)/$(APP_NAME): $(SOURCES) Resources/Info.plist
+$(MACOS)/$(APP_NAME): $(SOURCES) Resources/Info.plist Resources/Breakout.icns
 	mkdir -p $(MACOS) $(RESOURCES)
 	cp Resources/Info.plist $(CONTENTS)/Info.plist
+	cp Resources/Breakout.icns $(RESOURCES)/Breakout.icns
 	clang -fno-objc-arc -framework Cocoa -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations -o $@ $(SOURCES)
 
 run: all
