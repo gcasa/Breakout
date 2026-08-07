@@ -10,10 +10,12 @@ SOURCES = Sources/main.m Sources/AppController.m Sources/BreakoutView.m
 
 all: $(MACOS)/$(APP_NAME)
 
-$(MACOS)/$(APP_NAME): $(SOURCES) Resources/Info.plist Resources/Breakout.icns
+$(MACOS)/$(APP_NAME): $(SOURCES) Resources/Info.plist Resources/Breakout.icns Resources/PaddleHit.wav Resources/BrickHit.wav
 	mkdir -p $(MACOS) $(RESOURCES)
 	cp Resources/Info.plist $(CONTENTS)/Info.plist
 	cp Resources/Breakout.icns $(RESOURCES)/Breakout.icns
+	cp Resources/PaddleHit.wav $(RESOURCES)/PaddleHit.wav
+	cp Resources/BrickHit.wav $(RESOURCES)/BrickHit.wav
 	clang -fno-objc-arc -framework Cocoa -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations -o $@ $(SOURCES)
 
 run: all

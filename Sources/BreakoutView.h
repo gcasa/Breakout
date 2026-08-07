@@ -4,6 +4,8 @@
 @interface BreakoutView : NSView
 {
     NSTimer *timer;
+    NSSound *paddleSound;
+    NSSound *brickSound;
     NSMutableArray *bricks;
     NSRect paddle;
     NSPoint ball;

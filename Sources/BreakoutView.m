@@ -5,6 +5,9 @@ static const CGFloat BoardHeight = 420.0;
 static const CGFloat PaddleWidth = 72.0;
 static const CGFloat PaddleHeight = 10.0;
 static const CGFloat BallSize = 9.0;
+static const CGFloat BrickWidth = 42.0;
+static const CGFloat BrickHeight = 14.0;
+static const CGFloat BrickSpacing = 5.0;
 static const int BrickRows = 6;
 static const int BrickColumns = 10;
 
@@ -15,7 +18,17 @@ static const int BrickColumns = 10;
     self = [super initWithFrame:frame];
     if (self != nil)
     {
+        NSString *paddleSoundPath = [[NSBundle mainBundle] pathForResource:@"PaddleHit" ofType:@"wav"];
+        NSString *brickSoundPath = [[NSBundle mainBundle] pathForResource:@"BrickHit" ofType:@"wav"];
         bricks = [[NSMutableArray alloc] init];
+        if (paddleSoundPath != nil)
+        {
+            paddleSound = [[NSSound alloc] initWithContentsOfFile:paddleSoundPath byReference:NO];
+        }
+        if (brickSoundPath != nil)
+        {
+            brickSound = [[NSSound alloc] initWithContentsOfFile:brickSoundPath byReference:NO];
+        }
         [self setAutoresizingMask:(NSViewWidthSizable | NSViewHeightSizable)];
         [self newGame:nil];
         timer = [[NSTimer scheduledTimerWithTimeInterval:0.016
@@ -31,6 +44,8 @@ static const int BrickColumns = 10;
 {
     [timer invalidate];
     [timer release];
+    [paddleSound release];
+    [brickSound release];
     [bricks release];
     [super dealloc];
 }
@@ -47,27 +62,23 @@ static const int BrickColumns = 10;
 
 - (void)newGame:(id)sender
 {
-    CGFloat brickWidth;
-    CGFloat brickHeight;
     CGFloat left;
     CGFloat top;
     int row;
     int column;
 
     [bricks removeAllObjects];
-    brickWidth = 42.0;
-    brickHeight = 14.0;
-    left = (BoardWidth - (BrickColumns * brickWidth) - ((BrickColumns - 1) * 5.0)) / 2.0;
+    left = (BoardWidth - (BrickColumns * BrickWidth) - ((BrickColumns - 1) * BrickSpacing)) / 2.0;
     top = BoardHeight - 88.0;
 
     for (row = 0; row < BrickRows; row++)
     {
         for (column = 0; column < BrickColumns; column++)
         {
-            NSRect brick = NSMakeRect(left + column * (brickWidth + 5.0),
-                                      top - row * (brickHeight + 5.0),
-                                      brickWidth,
-                                      brickHeight);
+            NSRect brick = NSMakeRect(left + column * (BrickWidth + BrickSpacing),
+                                      top - row * (BrickHeight + BrickSpacing),
+                                      BrickWidth,
+                                      BrickHeight);
             [bricks addObject:[NSValue valueWithRect:brick]];
         }
     }
@@ -96,6 +107,15 @@ static const int BrickColumns = 10;
 {
     playing = !playing;
     [self setNeedsDisplay:YES];
+}
+
+- (void)playSound:(NSSound *)sound
+{
+    if (sound != nil)
+    {
+        [sound stop];
+        [sound play];
+    }
 }
 
 - (void)resetBallAfterMiss
@@ -223,7 +243,10 @@ static const int BrickColumns = 10;
     }
     if (NSMaxY(ballRect) >= BoardHeight - 12.0)
     {
-        ballVelocity.height = -fabs(ballVelocity.height);
+        if (ballVelocity.height > 0.0)
+        {
+            ballVelocity.height = -ballVelocity.height;
+        }
         ball.y += ballVelocity.height;
     }
     if (NSMinY(ballRect) <= 0.0)
@@ -238,8 +261,12 @@ static const int BrickColumns = 10;
     {
         CGFloat offset = (NSMidX(ballRect) - NSMidX(paddle)) / (paddle.size.width / 2.0);
         ballVelocity.width = 4.2 * offset;
-        ballVelocity.height = fabs(ballVelocity.height);
+        if (ballVelocity.height < 0.0)
+        {
+            ballVelocity.height = -ballVelocity.height;
+        }
         ball.y = NSMaxY(paddle) + 1.0;
+        [self playSound:paddleSound];
     }
 
     ballRect = NSMakeRect(ball.x, ball.y, BallSize, BallSize);
@@ -251,6 +278,7 @@ static const int BrickColumns = 10;
             [bricks removeObjectAtIndex:i];
             score += 10;
             ballVelocity.height = -ballVelocity.height;
+            [self playSound:brickSound];
             if ([bricks count] == 0)
             {
                 playing = NO;
@@ -265,10 +293,46 @@ static const int BrickColumns = 10;
 
 - (void)drawBezelInRect:(NSRect)rect raised:(BOOL)raised
 {
-    [[NSColor colorWithCalibratedWhite:(raised ? 0.82 : 0.26) alpha:1.0] set];
+    [[NSColor colorWithCalibratedRed:(raised ? 0.96 : 0.05)
+                                green:(raised ? 0.98 : 0.10)
+                                 blue:(raised ? 1.00 : 0.18)
+                                alpha:1.0] set];
     NSFrameRect(rect);
-    [[NSColor colorWithCalibratedWhite:(raised ? 0.94 : 0.10) alpha:1.0] set];
+    [[NSColor colorWithCalibratedRed:(raised ? 0.38 : 0.42)
+                                green:(raised ? 0.45 : 0.55)
+                                 blue:(raised ? 0.52 : 0.70)
+                                alpha:1.0] set];
     NSFrameRect(NSInsetRect(rect, 1.0, 1.0));
+}
+
+- (NSColor *)brickColorForRect:(NSRect)brick
+{
+    int row = (int)((BoardHeight - 88.0 - brick.origin.y + (BrickHeight / 2.0)) / (BrickHeight + BrickSpacing));
+
+    if (row < 0)
+    {
+        row = 0;
+    }
+    if (row >= BrickRows)
+    {
+        row = BrickRows - 1;
+    }
+
+    switch (row)
+    {
+        case 0:
+            return [NSColor colorWithCalibratedRed:0.92 green:0.20 blue:0.20 alpha:1.0];
+        case 1:
+            return [NSColor colorWithCalibratedRed:0.96 green:0.47 blue:0.16 alpha:1.0];
+        case 2:
+            return [NSColor colorWithCalibratedRed:0.96 green:0.78 blue:0.20 alpha:1.0];
+        case 3:
+            return [NSColor colorWithCalibratedRed:0.20 green:0.72 blue:0.32 alpha:1.0];
+        case 4:
+            return [NSColor colorWithCalibratedRed:0.16 green:0.56 blue:0.88 alpha:1.0];
+        default:
+            return [NSColor colorWithCalibratedRed:0.58 green:0.32 blue:0.82 alpha:1.0];
+    }
 }
 
 - (void)drawRect:(NSRect)dirtyRect
@@ -279,7 +343,7 @@ static const int BrickColumns = 10;
     NSString *hud;
     NSUInteger i;
 
-    [[NSColor colorWithCalibratedWhite:0.62 alpha:1.0] set];
+    [[NSColor colorWithCalibratedRed:0.15 green:0.30 blue:0.40 alpha:1.0] set];
     NSRectFill([self bounds]);
 
     [NSGraphicsContext saveGraphicsState];
@@ -288,29 +352,28 @@ static const int BrickColumns = 10;
     [transform scaleBy:scale];
     [transform concat];
 
-    [[NSColor blackColor] set];
+    [[NSColor colorWithCalibratedRed:0.03 green:0.07 blue:0.12 alpha:1.0] set];
     NSRectFill(NSMakeRect(0.0, 0.0, BoardWidth, BoardHeight));
     [self drawBezelInRect:NSMakeRect(4.0, 4.0, BoardWidth - 8.0, BoardHeight - 8.0) raised:NO];
 
     for (i = 0; i < [bricks count]; i++)
     {
-        CGFloat shade = 0.78 - ((i % BrickRows) * 0.055);
         NSRect brick = [[bricks objectAtIndex:i] rectValue];
-        [[NSColor colorWithCalibratedWhite:shade alpha:1.0] set];
+        [[self brickColorForRect:brick] set];
         NSRectFill(brick);
         [self drawBezelInRect:brick raised:YES];
     }
 
-    [[NSColor colorWithCalibratedWhite:0.72 alpha:1.0] set];
+    [[NSColor colorWithCalibratedRed:0.20 green:0.82 blue:0.92 alpha:1.0] set];
     NSRectFill(paddle);
     [self drawBezelInRect:paddle raised:YES];
 
-    [[NSColor whiteColor] set];
+    [[NSColor colorWithCalibratedRed:1.00 green:0.95 blue:0.35 alpha:1.0] set];
     NSRectFill(NSMakeRect(ball.x, ball.y, BallSize, BallSize));
 
     hudAttributes = [NSDictionary dictionaryWithObjectsAndKeys:
                      [NSFont userFixedPitchFontOfSize:12.0], NSFontAttributeName,
-                     [NSColor colorWithCalibratedWhite:0.86 alpha:1.0], NSForegroundColorAttributeName,
+                     [NSColor colorWithCalibratedRed:0.86 green:0.94 blue:1.00 alpha:1.0], NSForegroundColorAttributeName,
                      nil];
     hud = [NSString stringWithFormat:@"Score: %04d    Balls: %d", score, lives];
     [hud drawAtPoint:NSMakePoint(18.0, BoardHeight - 28.0) withAttributes:hudAttributes];
@@ -321,7 +384,7 @@ static const int BrickColumns = 10;
         NSSize size;
         NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:
                                     [NSFont boldSystemFontOfSize:18.0], NSFontAttributeName,
-                                    [NSColor whiteColor], NSForegroundColorAttributeName,
+                                    [NSColor colorWithCalibratedRed:1.00 green:0.95 blue:0.35 alpha:1.0], NSForegroundColorAttributeName,
                                     nil];
         if (playing)
         {

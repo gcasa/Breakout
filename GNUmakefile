@@ -21,6 +21,9 @@ Breakout_OBJCFLAGS = \
 	-Wno-deprecated-declarations
 
 Breakout_APPLICATION_ICON = icon_512x512.png
-Breakout_RESOURCE_FILES = Resources/Breakout.iconset/icon_512x512.png
+Breakout_RESOURCE_FILES = \
+	Resources/Breakout.iconset/icon_512x512.png \
+	Resources/PaddleHit.wav \
+	Resources/BrickHit.wav
 
 include $(GNUSTEP_MAKEFILES)/application.make
